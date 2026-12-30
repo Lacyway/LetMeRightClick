@@ -35,7 +35,7 @@
     <None Include="App.config" />
   </ItemGroup>
 
-	<Target Name="PostBuild" AfterTargets="PostBuildEvent" Condition="'$(Configuration)' == 'Release'">
+	<Target Name="PostBuild" AfterTargets="PostBuildEvent" Condition="'$(Configuration)' == 'Release' And '$(OS)' == 'Windows_NT'">
 		<!-- Define key paths -->
 		<PropertyGroup>
 			<ReleaseDir>$(ProjectDir)release</ReleaseDir>
