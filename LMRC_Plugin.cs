@@ -10,7 +10,7 @@ namespace LetMeRightClick;
 [BepInDependency("com.sptushonka.core")]
 internal class LMRC_Plugin : BasePlugin
 {
-    public const string PluginVersion = "1.1.1";
+    public const string PluginVersion = "2.0.0";
 
     internal static ManualLogSource LMRC_Logger;
 
