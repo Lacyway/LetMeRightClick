@@ -1,7 +1,9 @@
-﻿using EFT.UI;
-using HarmonyLib;
-using SPT.Reflection.Patching;
-using System.Reflection;
+﻿using System.Reflection;
+using EFT;
+using EFT.InventoryLogic;
+using EFT.UI;
+using SPTushonka.Reflection.Patching;
+using UnityEngine;
 
 namespace LetMeRightClick.Patches;
 
@@ -13,14 +15,28 @@ internal sealed class ItemUiContext_GetItemContextInteractions_Patch : ModulePat
             .GetMethod(nameof(ItemUiContext.ShowContextMenu));
     }
 
-    [PatchTranspiler]
-    public static IEnumerable<CodeInstruction> Transpile(IEnumerable<CodeInstruction> codeInstructions)
+    [PatchPrefix]
+    private static bool Prefix(ItemUiContext __instance, ItemContext itemContext, Vector2 position)
     {
-        var instr = codeInstructions
-            .ToList();
+        __instance._currentContextInteractions = __instance.GetItemContextInteractions(itemContext);
 
-        instr.RemoveRange(0, 17);
+        if (__instance._currentContextInteractions.AllInteractions.Contains(EItemInfoButton.AddOffer))
+        {
+            var ragFair = __instance.Session.RagFair;
+            if (ragFair != null && ragFair.Available)
+            {
+                var myOffersCount = ragFair.MyOffersCount;
+                var maxOffersCount = ragFair.MaxOffersCount;
+                __instance._contextMenuCustomNames[EItemInfoButton.AddOffer] = string.Format("AddOfferButton{0}/{1}".Localized(), myOffersCount, maxOffersCount);
+            }
+        }
 
-        return instr;
+        __instance.ContextMenu.Show(
+            position,
+            __instance._currentContextInteractions,
+            __instance._contextMenuCustomNames,
+            itemContext.Item);
+
+        return false;
     }
 }
